@@ -1235,6 +1235,7 @@ const CONFIG = {
   kota: "Soekarno-Hatta, Bandung",
   mapsQuery: "Mang Kabayan Soekarno Hatta Bandung",
   waNumber: "6285183027929",
+  rsvpUrl: "https://script.google.com/macros/s/AKfycbzD1Ff4IMZrDw2fLw2s8QKumGxrugLtGPcz97zpC85AHXK3QHg5lrrYJiblyN_7KUvsqA/exec",               // URL web app Apps Script (Google Sheet RSVP)
   // Hadiah digital — section tampil otomatis kalau ada isinya
   hadiah: {
     contoh: false,
@@ -1780,6 +1781,12 @@ $('#rsvpForm').addEventListener('submit', e => {
   $('#err').textContent = '';
   const d = { nama, hadir, jumlah: hadir==='hadir' ? jumlah : 0, ucapan, t: Date.now() };
   store.set('und_rsvp', d);
+  if (CONFIG.rsvpUrl){
+    try{
+      fetch(CONFIG.rsvpUrl, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify({ nama:d.nama, hadir:d.hadir, jumlah:d.jumlah, ucapan:d.ucapan, tamu: guestFromHash || '' }) }).catch(()=>{});
+    }catch(e){}
+  }
   showThanks(d);
   const r = $('#thanks').getBoundingClientRect(); burst(innerWidth/2, Math.max(80, r.top+40), 36);
   if (audio()) [0,2,4].forEach((i,k)=>bell(SCALE[i].f, actx.currentTime + k*.14, .25));
